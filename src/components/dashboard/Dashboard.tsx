@@ -1,11 +1,8 @@
 import { formatDistanceToNow } from 'date-fns';
 import {
-  Calendar,
   ChevronRight,
   Copy,
   Download,
-  FileText,
-  Filter,
   Quote as QuoteIcon,
   Search,
   StickyNote,
@@ -169,23 +166,27 @@ export function Dashboard() {
     toast.success('Downloaded Markdown');
   };
 
+  const totalCount = quotes.length + notes.length;
+
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-100">
-        <div className="w-10 h-10 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
+      <div className="flex min-h-100 items-center justify-center">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary/25 border-t-primary" />
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <div className="mb-8 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+    <div className="container mx-auto max-w-4xl px-4 py-10 sm:py-14">
+      <header className="mb-8 flex flex-col gap-6 border-b border-border pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-reading text-3xl sm:text-4xl font-semibold text-foreground tracking-tight mb-2">
+          <h1 className="font-reading text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
             Quotes & Notes
           </h1>
-          <p className="text-muted-foreground">
-            All your saved quotes and notes from your library
+          <p className="mt-2 text-muted-foreground">
+            {totalCount === 0
+              ? 'Passages you save while reading are collected here.'
+              : `${quotes.length} ${quotes.length === 1 ? 'quote' : 'quotes'} and ${notes.length} ${notes.length === 1 ? 'note' : 'notes'} across your library.`}
           </p>
         </div>
 
@@ -193,44 +194,44 @@ export function Dashboard() {
           <DropdownMenuTrigger asChild>
             <Button
               variant="outline"
-              className="gap-2 shrink-0"
+              className="shrink-0 gap-2 self-start rounded-full sm:self-auto"
               disabled={!hasExports}
             >
-              <Download className="w-4 h-4" />
+              <Download className="h-4 w-4" />
               Export
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={handleCopyMarkdown}>
-              <Copy className="w-4 h-4 mr-2" />
+              <Copy className="mr-2 h-4 w-4" />
               Copy as Markdown
             </DropdownMenuItem>
             <DropdownMenuItem onClick={handleDownloadMarkdown}>
-              <Download className="w-4 h-4 mr-2" />
+              <Download className="mr-2 h-4 w-4" />
               Download .md
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-      </div>
+      </header>
 
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-3 mb-6">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
+            type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search quotes and notes..."
+            placeholder="Search quotes and notes…"
+            aria-label="Search quotes and notes"
             className="pl-9"
           />
         </div>
         <Select value={filterPdfId} onValueChange={setFilterPdfId}>
-          <SelectTrigger className="w-full sm:w-50">
-            <Filter className="w-4 h-4 mr-2" />
-            <SelectValue placeholder="Filter by document" />
+          <SelectTrigger className="w-full sm:w-56" aria-label="Filter by book">
+            <SelectValue placeholder="Filter by book" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Documents</SelectItem>
+            <SelectItem value="all">All books</SelectItem>
             {documents.map((doc) => (
               <SelectItem key={doc.id} value={doc.id}>
                 {doc.title}
@@ -240,147 +241,109 @@ export function Dashboard() {
         </Select>
       </div>
 
-      {/* Tabs */}
       <Tabs defaultValue="quotes" className="w-full">
-        <TabsList className="w-full grid grid-cols-2 mb-6">
+        <TabsList className="mb-6 grid w-full grid-cols-2 sm:w-80">
           <TabsTrigger value="quotes" className="gap-2">
-            <QuoteIcon className="w-4 h-4" />
-            Quotes ({filteredQuotes.length})
+            <QuoteIcon className="h-4 w-4" />
+            Quotes
+            <span className="text-muted-foreground tabular-nums">
+              {filteredQuotes.length}
+            </span>
           </TabsTrigger>
           <TabsTrigger value="notes" className="gap-2">
-            <StickyNote className="w-4 h-4" />
-            Notes ({filteredNotes.length})
+            <StickyNote className="h-4 w-4" />
+            Notes
+            <span className="text-muted-foreground tabular-nums">
+              {filteredNotes.length}
+            </span>
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="quotes">
           {filteredQuotes.length === 0 ? (
-            <EmptyState type="quotes" />
+            <EmptyState
+              type="quotes"
+              filtered={quotes.length > 0}
+              onBrowse={() => navigate('/library')}
+            />
           ) : (
-            <div className="space-y-4">
-              {filteredQuotes.map((quote) => (
-                <div
+            <ul className="stagger-in space-y-3">
+              {filteredQuotes.map((quote, index) => (
+                <li
                   key={quote.id}
-                  className="group bg-card border rounded-xl p-4 shadow-soft hover:shadow-medium transition-shadow"
+                  style={{ '--i': index } as React.CSSProperties}
+                  className="group rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex-1">
-                      <blockquote className="font-reading text-lg text-foreground leading-relaxed border-l-4 border-primary/30 pl-4 italic">
-                        "{quote.text}"
-                      </blockquote>
-                      <div className="flex items-center gap-4 mt-3 text-sm text-muted-foreground">
-                        <span className="flex items-center gap-1">
-                          <FileText className="w-3.5 h-3.5" />
-                          {getDocumentTitle(quote.pdfId)}
-                        </span>
-                        <span>Page {quote.pageNumber}</span>
-                        <span className="flex items-center gap-1">
-                          <Calendar className="w-3.5 h-3.5" />
-                          {formatDistanceToNow(new Date(quote.createdAt), {
-                            addSuffix: true,
-                          })}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() =>
-                          handleNavigateToPage(quote.pdfId, quote.pageNumber)
-                        }
-                      >
-                        <ChevronRight className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-destructive hover:text-destructive"
-                        onClick={() =>
-                          setDeleteItem({ type: 'quote', id: quote.id })
-                        }
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
+                  <blockquote className="font-reading text-lg leading-[1.7] text-foreground">
+                    <mark className="box-decoration-clone rounded-[3px] bg-reading-highlight/70 px-0.5 text-inherit">
+                      {quote.text}
+                    </mark>
+                  </blockquote>
+                  <EntryFooter
+                    bookTitle={getDocumentTitle(quote.pdfId)}
+                    pageNumber={quote.pageNumber}
+                    createdAt={quote.createdAt}
+                    onOpen={() =>
+                      handleNavigateToPage(quote.pdfId, quote.pageNumber)
+                    }
+                    onDelete={() =>
+                      setDeleteItem({ type: 'quote', id: quote.id })
+                    }
+                  />
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </TabsContent>
 
         <TabsContent value="notes">
           {filteredNotes.length === 0 ? (
-            <EmptyState type="notes" />
+            <EmptyState
+              type="notes"
+              filtered={notes.length > 0}
+              onBrowse={() => navigate('/library')}
+            />
           ) : (
-            <div className="space-y-4">
-              {filteredNotes.map((note) => (
-                <div
+            <ul className="stagger-in space-y-3">
+              {filteredNotes.map((note, index) => (
+                <li
                   key={note.id}
-                  className="group bg-card border rounded-xl p-4 shadow-soft hover:shadow-medium transition-shadow"
+                  style={{ '--i': index } as React.CSSProperties}
+                  className="group rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex-1">
-                      {note.linkedText && (
-                        <p className="text-sm text-muted-foreground italic mb-2 line-clamp-2">
-                          On: "{note.linkedText}"
-                        </p>
-                      )}
-                      <p className="text-foreground">{note.content}</p>
-                      <div className="flex items-center gap-4 mt-3 text-sm text-muted-foreground">
-                        <span className="flex items-center gap-1">
-                          <FileText className="w-3.5 h-3.5" />
-                          {getDocumentTitle(note.pdfId)}
-                        </span>
-                        <span>Page {note.pageNumber}</span>
-                        <span className="flex items-center gap-1">
-                          <Calendar className="w-3.5 h-3.5" />
-                          {formatDistanceToNow(new Date(note.createdAt), {
-                            addSuffix: true,
-                          })}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() =>
-                          handleNavigateToPage(note.pdfId, note.pageNumber)
-                        }
-                      >
-                        <ChevronRight className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-destructive hover:text-destructive"
-                        onClick={() =>
-                          setDeleteItem({ type: 'note', id: note.id })
-                        }
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
+                  {note.linkedText && (
+                    <p className="mb-3 line-clamp-2 border-l-2 border-brass/60 pl-3 font-reading text-sm leading-relaxed text-muted-foreground">
+                      {note.linkedText}
+                    </p>
+                  )}
+                  <p className="whitespace-pre-wrap leading-relaxed text-foreground">
+                    {note.content}
+                  </p>
+                  <EntryFooter
+                    bookTitle={getDocumentTitle(note.pdfId)}
+                    pageNumber={note.pageNumber}
+                    createdAt={note.createdAt}
+                    onOpen={() =>
+                      handleNavigateToPage(note.pdfId, note.pageNumber)
+                    }
+                    onDelete={() =>
+                      setDeleteItem({ type: 'note', id: note.id })
+                    }
+                  />
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </TabsContent>
       </Tabs>
 
-      {/* Delete Confirmation */}
       <AlertDialog open={!!deleteItem} onOpenChange={() => setDeleteItem(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this {deleteItem?.type}?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. The {deleteItem?.type} will be
-              permanently removed.
+              The {deleteItem?.type} will be removed from this device. The book
+              itself stays in your library.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -389,7 +352,7 @@ export function Dashboard() {
               onClick={handleDeleteConfirm}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete
+              Delete {deleteItem?.type}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -398,21 +361,88 @@ export function Dashboard() {
   );
 }
 
-function EmptyState({ type }: { type: 'quotes' | 'notes' }) {
-  const Icon = type === 'quotes' ? QuoteIcon : StickyNote;
+function EntryFooter({
+  bookTitle,
+  pageNumber,
+  createdAt,
+  onOpen,
+  onDelete,
+}: {
+  bookTitle: string;
+  pageNumber: number;
+  createdAt: Date;
+  onOpen: () => void;
+  onDelete: () => void;
+}) {
   return (
-    <div className="flex flex-col items-center justify-center py-16 text-center">
-      <div className="w-16 h-16 bg-muted rounded-2xl flex items-center justify-center mb-4">
-        <Icon className="w-8 h-8 text-muted-foreground" />
-      </div>
-      <h3 className="text-lg font-medium text-foreground mb-1">
-        No {type} yet
-      </h3>
-      <p className="text-muted-foreground max-w-sm">
-        {type === 'quotes'
-          ? 'Select text while reading and save it as a quote to see it here.'
-          : 'Add notes to passages while reading to see them here.'}
+    <div className="mt-4 flex items-center justify-between gap-3">
+      <p className="min-w-0 text-sm text-muted-foreground">
+        <span className="font-medium text-foreground/80">{bookTitle}</span>
+        <span className="mx-2 text-border">/</span>
+        Page {pageNumber}
+        <span className="hidden sm:inline">
+          <span className="mx-2 text-border">/</span>
+          {formatDistanceToNow(new Date(createdAt), { addSuffix: true })}
+        </span>
       </p>
+      <div className="reveal-on-hover flex shrink-0 items-center gap-1">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-8 gap-1 rounded-full px-3"
+          onClick={onOpen}
+        >
+          Open page
+          <ChevronRight className="h-4 w-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 rounded-full text-muted-foreground hover:text-destructive"
+          onClick={onDelete}
+          aria-label="Delete"
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function EmptyState({
+  type,
+  filtered,
+  onBrowse,
+}: {
+  type: 'quotes' | 'notes';
+  filtered: boolean;
+  onBrowse: () => void;
+}) {
+  if (filtered) {
+    return (
+      <p className="fade-scale-in py-16 text-center text-muted-foreground">
+        No {type} match this search or book.
+      </p>
+    );
+  }
+
+  return (
+    <div className="fade-scale-in flex flex-col items-center py-16 text-center">
+      <p className="font-reading text-2xl text-foreground">
+        {type === 'quotes' ? 'No quotes yet' : 'No notes yet'}
+      </p>
+      <p className="mt-3 max-w-sm text-muted-foreground">
+        {type === 'quotes'
+          ? 'Select text in any book and press the quote button. Quotes from every book collect here, ready to search and export.'
+          : 'Select text in any book and press the note button. Each note stays linked to its page.'}
+      </p>
+      <Button
+        variant="outline"
+        className="mt-6 rounded-full"
+        onClick={onBrowse}
+      >
+        Go to library
+      </Button>
     </div>
   );
 }
