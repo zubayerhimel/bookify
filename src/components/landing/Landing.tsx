@@ -1,351 +1,482 @@
 import {
   Bookmark,
-  BookOpen,
+  Download,
+  FileDown,
   Highlighter,
   Leaf,
-  Lock,
   Moon,
   MoonStar,
   Quote,
+  ScrollText,
   Search,
   StickyNote,
   Sun,
+  UserX,
 } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '@/components/brand/Logo';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
+type Ink = 'yellow' | 'green' | 'blue' | 'pink';
+
+const inks: { id: Ink; label: string; color: string }[] = [
+  {
+    id: 'yellow',
+    label: 'Yellow',
+    color: 'hsl(var(--reading-highlight) / 0.7)',
+  },
+  {
+    id: 'green',
+    label: 'Green',
+    color: 'hsl(var(--reading-highlight-green) / 0.7)',
+  },
+  {
+    id: 'blue',
+    label: 'Blue',
+    color: 'hsl(var(--reading-highlight-blue) / 0.7)',
+  },
+  {
+    id: 'pink',
+    label: 'Pink',
+    color: 'hsl(var(--reading-highlight-pink) / 0.7)',
+  },
+];
+
+const inkColor = (id: Ink) => inks.find((ink) => ink.id === id)?.color;
+
+// Thoreau, Walden (1854), public domain.
+const passage = [
+  'I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived.',
+  'I did not wish to live what was not life, living is so dear; nor did I wish to practise resignation, unless it was quite necessary.',
+  'I wanted to live deep and suck out all the marrow of life.',
+];
+
+function SamplePage() {
+  const [activeInk, setActiveInk] = useState<Ink>('yellow');
+  const [marks, setMarks] = useState<(Ink | null)[]>(['yellow', null, null]);
+  // The first highlight is drawn by the intro animation until the reader touches it.
+  const [introPlaying, setIntroPlaying] = useState(true);
+
+  const toggle = (index: number) => {
+    if (index === 0) setIntroPlaying(false);
+    setMarks((prev) =>
+      prev.map((mark, i) =>
+        i !== index ? mark : mark === activeInk ? null : activeInk
+      )
+    );
+  };
+
+  return (
+    <div className="hero-page relative mx-auto w-full max-w-xl">
+      <div
+        aria-hidden
+        className="ribbon absolute -top-1 right-10 z-10 h-20 w-5 bg-brass shadow-soft"
+      />
+
+      <div className="relative rounded-md bg-card px-7 pt-6 pb-7 shadow-book ring-1 ring-border/60 sm:px-10 sm:pt-8 sm:pb-9">
+        <p className="font-reading text-xs text-muted-foreground italic">
+          Walden
+        </p>
+
+        <p className="mt-6 font-reading text-[1.0625rem] leading-[1.75] text-foreground sm:text-lg sm:leading-[1.8]">
+          {passage.map((sentence, i) => {
+            const mark = marks[i];
+            return (
+              <span key={sentence}>
+                {/* biome-ignore lint/a11y/useSemanticElements: a <button> can't wrap across lines like running text. */}
+                <span
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => toggle(i)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      toggle(i);
+                    }
+                  }}
+                  aria-pressed={mark !== null}
+                  data-inked={mark !== null}
+                  style={
+                    mark
+                      ? ({
+                          '--ink-color': inkColor(mark),
+                        } as React.CSSProperties)
+                      : undefined
+                  }
+                  className={cn(
+                    'ink cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    i === 0 && introPlaying && 'ink-intro'
+                  )}
+                >
+                  {sentence}
+                </span>{' '}
+              </span>
+            );
+          })}
+        </p>
+
+        <div className="mt-7">
+          <div className="reading-progress">
+            <div className="reading-progress-bar" style={{ width: '31%' }} />
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Page 91, 12 minutes left in this chapter
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          Tap a sentence to highlight it.
+        </p>
+        <fieldset className="flex items-center gap-1.5">
+          <legend className="sr-only">Highlighter color</legend>
+          {inks.map((ink) => (
+            <label
+              key={ink.id}
+              className="press relative grid h-8 w-8 cursor-pointer place-items-center rounded-full has-focus-visible:ring-2 has-focus-visible:ring-ring"
+            >
+              <input
+                type="radio"
+                name="ink"
+                value={ink.id}
+                checked={activeInk === ink.id}
+                onChange={() => setActiveInk(ink.id)}
+                className="peer sr-only"
+              />
+              <span className="sr-only">{ink.label}</span>
+              <span
+                aria-hidden
+                className="h-5 w-5 rounded-full ring-1 ring-foreground/10 transition-transform duration-150 ease-(--ease-out) peer-checked:scale-110 peer-checked:ring-2 peer-checked:ring-foreground/70 peer-checked:ring-offset-2 peer-checked:ring-offset-background"
+                style={{ backgroundColor: ink.color }}
+              />
+            </label>
+          ))}
+        </fieldset>
+      </div>
+    </div>
+  );
+}
+
 const features = [
   {
     icon: Highlighter,
     title: 'Highlight in four colors',
-    body: 'Mark passages as you read. They stay pinned to the page, ready the next time you open the book.',
+    body: 'Mark passages as you read. They stay on the page, ready the next time you open the book.',
   },
   {
     icon: Quote,
     title: 'Collect the lines you love',
-    body: 'Save quotes with a tap and gather them all in one place you can browse anytime.',
+    body: 'Save a selection as a quote and find every quote from every book in one place.',
   },
   {
     icon: StickyNote,
-    title: 'Leave notes in the margin',
-    body: 'Attach your own thinking to any passage, so a re-read picks up where your mind left off.',
+    title: 'Write in the margin',
+    body: 'Attach a note to any passage, so a re-read picks up where your thinking left off.',
   },
   {
     icon: Bookmark,
     title: 'Bookmark and resume',
-    body: 'Drop bookmarks on pages that matter and reopen exactly where you stopped reading.',
+    body: 'Mark the pages that matter. Every book reopens on the page where you stopped.',
   },
   {
     icon: Search,
     title: 'Find any line',
-    body: 'Search the full text of a document and jump between matches without losing your place.',
+    body: 'Search the full text and step through every match without losing your place.',
   },
   {
-    icon: Lock,
-    title: 'Yours alone',
-    body: 'Every book, highlight, and note is stored on your device. Nothing is uploaded anywhere.',
+    icon: ScrollText,
+    title: 'Follow the outline',
+    body: 'Jump between chapters from the table of contents, or read page by page or as one long scroll.',
   },
 ];
 
-// Fixed palettes so the three reading modes always render true to themselves,
-// regardless of the app's current theme.
+// Fixed palettes so each reading mode renders true to itself, whatever theme the app is in.
 const readingModes = [
   {
     name: 'Paper',
     icon: Sun,
-    surface: 'hsl(48 15% 96%)',
-    ink: 'hsl(168 24% 12%)',
-    faint: 'hsl(145 12% 86%)',
+    surface: 'hsl(75 12% 94%)',
+    ink: 'hsl(151 24% 12%)',
+    muted: 'hsl(155 9% 40%)',
+    highlight: 'hsl(42 86% 63% / 0.6)',
   },
   {
     name: 'Sepia',
-    icon: BookOpen,
+    icon: ScrollText,
     surface: 'hsl(40 34% 90%)',
     ink: 'hsl(28 26% 18%)',
-    faint: 'hsl(38 24% 80%)',
+    muted: 'hsl(30 16% 40%)',
+    highlight: 'hsl(42 86% 58% / 0.55)',
   },
   {
     name: 'Sage',
     icon: Leaf,
     surface: 'hsl(124 20% 91%)',
     ink: 'hsl(165 30% 13%)',
-    faint: 'hsl(130 15% 79%)',
+    muted: 'hsl(155 13% 34%)',
+    highlight: 'hsl(46 88% 62% / 0.6)',
   },
   {
     name: 'Night',
     icon: Moon,
     surface: 'hsl(170 22% 8%)',
     ink: 'hsl(44 18% 86%)',
-    faint: 'hsl(168 14% 20%)',
+    muted: 'hsl(150 10% 58%)',
+    highlight: 'hsl(46 70% 34% / 0.85)',
   },
   {
     name: 'Midnight',
     icon: MoonStar,
     surface: 'hsl(174 24% 4%)',
     ink: 'hsl(44 16% 88%)',
-    faint: 'hsl(170 16% 14%)',
+    muted: 'hsl(150 10% 60%)',
+    highlight: 'hsl(46 70% 30% / 0.85)',
   },
 ];
 
-function ReaderMockup() {
+function ReadingModes() {
+  const [active, setActive] = useState(0);
+  const mode = readingModes[active];
+
   return (
-    <div className="hero-mockup-in relative mx-auto w-full max-w-md">
-      {/* The page */}
-      <div className="relative rotate-1 rounded-2xl bg-card p-3 shadow-book ring-1 ring-border/70">
-        <div className="flex gap-3 rounded-xl bg-background/60 p-3">
-          {/* Outline rail */}
-          <div className="hidden w-20 shrink-0 flex-col gap-2 border-r border-border/70 pr-3 sm:flex">
-            <div className="h-2 w-14 rounded-full bg-primary/25" />
-            <div className="h-2 w-10 rounded-full bg-muted-foreground/25" />
-            <div className="h-2 w-12 rounded-full bg-muted-foreground/25" />
-            <div className="h-2 w-8 rounded-full bg-muted-foreground/25" />
-            <div className="mt-auto flex items-center gap-1.5 text-[10px] text-muted-foreground">
-              <Bookmark className="h-3 w-3 fill-brass text-brass" />
-              <span>p. 128</span>
-            </div>
-          </div>
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-16">
+      <div className="max-w-md">
+        <h2 className="font-reading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+          Read in your kind of light.
+        </h2>
+        <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+          Five themes recolor the page itself, not just the buttons around it.
+          Bookify remembers the one you chose.
+        </p>
 
-          {/* Page body */}
-          <div className="min-w-0 flex-1">
-            <p className="font-reading text-sm font-semibold text-foreground">
-              Chapter Four
-            </p>
-            <div className="mt-3 space-y-2">
-              <div className="h-2 w-full rounded-full bg-muted-foreground/20" />
-              <div className="h-2 w-[92%] rounded-full bg-muted-foreground/20" />
-              <div className="w-fit rounded-[3px] bg-[hsl(var(--reading-highlight)/0.6)] px-1 py-0.5">
-                <div className="h-2 w-40 rounded-full bg-muted-foreground/30" />
-              </div>
-              <div className="h-2 w-[84%] rounded-full bg-muted-foreground/20" />
-              <div className="h-2 w-full rounded-full bg-muted-foreground/20" />
-              <div className="h-2 w-[70%] rounded-full bg-muted-foreground/20" />
-            </div>
-
-            {/* Reading progress */}
-            <div className="mt-5">
-              <div className="reading-progress">
-                <div
-                  className="reading-progress-bar"
-                  style={{ width: '68%' }}
-                />
-              </div>
-              <p className="mt-1.5 text-[10px] text-muted-foreground">
-                68% · about 24 minutes left
-              </p>
-            </div>
-          </div>
-        </div>
+        <fieldset className="mt-8 flex flex-wrap gap-2">
+          <legend className="sr-only">Reading theme preview</legend>
+          {readingModes.map((m, i) => (
+            <label
+              key={m.name}
+              className={cn(
+                'press flex h-10 cursor-pointer items-center gap-2 rounded-full border pr-4 pl-1.5 text-sm font-medium transition-[background-color,border-color,color] duration-150 has-focus-visible:ring-2 has-focus-visible:ring-ring',
+                i === active
+                  ? 'border-foreground bg-foreground text-background'
+                  : 'border-border bg-card text-foreground hover:border-foreground/40'
+              )}
+            >
+              <input
+                type="radio"
+                name="reading-mode"
+                value={m.name}
+                checked={i === active}
+                onChange={() => setActive(i)}
+                className="sr-only"
+              />
+              <span
+                aria-hidden
+                className="grid h-7 w-7 place-items-center rounded-full ring-1 ring-black/10"
+                style={{ backgroundColor: m.surface, color: m.ink }}
+              >
+                <m.icon className="h-3.5 w-3.5" />
+              </span>
+              {m.name}
+            </label>
+          ))}
+        </fieldset>
       </div>
 
-      {/* Floating "quote saved" chip for depth */}
-      <div className="absolute -bottom-5 -left-4 hidden -rotate-2 items-center gap-2 rounded-xl bg-card px-3 py-2 shadow-medium ring-1 ring-border/70 sm:flex">
-        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10">
-          <Quote className="h-3.5 w-3.5 text-primary" />
-        </div>
-        <div className="leading-tight">
-          <p className="text-[11px] font-medium text-foreground">Quote saved</p>
-          <p className="text-[10px] text-muted-foreground">
-            Added to your notes
-          </p>
-        </div>
-      </div>
+      <figure
+        className="mode-preview rounded-md px-8 py-9 shadow-book ring-1 ring-black/5 sm:px-12 sm:py-12"
+        style={{ backgroundColor: mode.surface, color: mode.ink }}
+      >
+        <p className="text-xs font-medium" style={{ color: mode.muted }}>
+          Chapter 2
+        </p>
+        <p className="mt-2 font-reading text-2xl font-semibold tracking-tight">
+          Where I Lived, and What I Lived For
+        </p>
+        <p className="mt-5 max-w-prose font-reading text-base leading-[1.8]">
+          Every morning was a cheerful invitation to make my life of equal
+          simplicity, and I may say innocence, with Nature herself.{' '}
+          <span
+            className="rounded-[2px] px-0.5"
+            style={{ backgroundColor: mode.highlight }}
+          >
+            Morning brings back the heroic ages.
+          </span>{' '}
+          I have been as sincere a worshipper of Aurora as the Greeks.
+        </p>
+        <figcaption className="sr-only">
+          A sample page in the {mode.name} theme
+        </figcaption>
+      </figure>
     </div>
   );
 }
 
+const ownership = [
+  {
+    icon: UserX,
+    text: 'No account and nothing to sync. Books are read straight from this device.',
+  },
+  {
+    icon: FileDown,
+    text: 'Download any book with your highlights and notes written into the PDF.',
+  },
+  {
+    icon: Download,
+    text: 'Export your quotes and notes as Markdown whenever you like.',
+  },
+];
+
 export function Landing() {
   return (
     <div className="landing-root">
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="container mx-auto px-4 py-16 sm:py-24 lg:py-28">
-          <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+      <section className="overflow-hidden">
+        <div className="container mx-auto px-4 pt-14 pb-20 sm:pt-20 sm:pb-28">
+          <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12">
             <div className="hero-reveal max-w-xl">
-              <span className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
-                <BookOpen className="h-3.5 w-3.5" />
-                Local-first PDF reader
-              </span>
-
-              <h1 className="mt-5 font-reading text-4xl font-semibold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-                Turn every PDF into a book{' '}
-                <span className="hl-swipe">worth returning to</span>.
+              <h1 className="font-reading text-[2.75rem] leading-[1.04] font-semibold tracking-[-0.025em] text-foreground sm:text-6xl lg:text-[4.25rem]">
+                Read your PDFs the way you read books.
               </h1>
 
               <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
-                A calm reading room for your documents. Highlight passages,
-                collect quotes, leave notes, and come back to the exact page you
-                left — all kept privately on your device.
+                Bookify keeps your highlights, quotes, notes and place in every
+                document. It all stays on this device, and there's no account to
+                make.
               </p>
 
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <Link
                   to="/library"
                   className={cn(
                     buttonVariants({ size: 'lg' }),
-                    'landing-cta gap-2 px-8 shadow-medium'
+                    'h-12 rounded-full px-7 text-[0.9375rem] shadow-medium'
                   )}
                 >
-                  <BookOpen className="h-4 w-4" />
                   Open your library
                 </Link>
                 <a
                   href="#features"
                   className={cn(
-                    buttonVariants({ variant: 'outline', size: 'lg' }),
-                    'landing-cta px-6'
+                    buttonVariants({ variant: 'ghost', size: 'lg' }),
+                    'h-12 rounded-full px-5 text-[0.9375rem]'
                   )}
                 >
-                  See what's inside
+                  See what it does
                 </a>
               </div>
-
-              <p className="mt-5 text-sm text-muted-foreground">
-                No account. No cloud. Works offline.
-              </p>
             </div>
 
-            <ReaderMockup />
+            <SamplePage />
           </div>
         </div>
       </section>
 
-      {/* Features */}
-      <section id="features" className="scroll-mt-20 border-t border-border/60">
-        <div className="container mx-auto px-4 py-16 sm:py-24">
-          <div className="max-w-2xl">
+      <section id="features" className="scroll-mt-20 border-t border-border/70">
+        <div className="container mx-auto grid gap-12 px-4 py-20 sm:py-28 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)] lg:gap-16">
+          <div className="max-w-sm lg:sticky lg:top-28 lg:self-start">
             <h2 className="font-reading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
               Built for reading closely, not just viewing.
             </h2>
-            <p className="mt-4 text-lg text-muted-foreground">
-              Everything you need to sit with a document — and nothing that gets
-              between you and the page.
+            <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+              Everything you'd do with a pencil and a paper book, kept with the
+              document.
             </p>
           </div>
 
-          <div className="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          <dl className="grid gap-x-12 gap-y-12 sm:grid-cols-2">
             {features.map((feature) => (
               <div key={feature.title} className="max-w-sm">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <feature.icon className="h-5 w-5" />
-                </div>
-                <h3 className="mt-5 font-reading text-xl font-semibold text-foreground">
+                <dt className="flex items-center gap-3 font-reading text-xl font-semibold text-foreground">
+                  <feature.icon
+                    aria-hidden
+                    className="h-5 w-5 shrink-0 text-primary"
+                  />
                   {feature.title}
-                </h3>
-                <p className="mt-2 leading-relaxed text-muted-foreground">
+                </dt>
+                <dd className="mt-2 pl-8 leading-relaxed text-muted-foreground">
                   {feature.body}
-                </p>
+                </dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
       </section>
 
-      {/* Reading modes */}
-      <section className="border-t border-border/60 bg-secondary/40">
-        <div className="container mx-auto px-4 py-16 sm:py-24">
-          <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
-            <div className="max-w-md">
-              <h2 className="font-reading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-                Read in your kind of light.
-              </h2>
-              <p className="mt-4 text-lg text-muted-foreground">
-                Choose from five themes — bright paper, warm sepia, restful
-                sage, deep dark, or near-black midnight — whichever suits the
-                hour. Your choice is remembered for next time.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-              {readingModes.map((mode) => (
-                <figure
-                  key={mode.name}
-                  className="overflow-hidden rounded-2xl shadow-soft ring-1 ring-border/70"
-                  style={{ backgroundColor: mode.surface }}
-                >
-                  <div className="space-y-2.5 p-5">
-                    <div
-                      className="h-2 rounded-full"
-                      style={{ backgroundColor: mode.ink, width: '55%' }}
-                    />
-                    <div
-                      className="h-2 rounded-full"
-                      style={{ backgroundColor: mode.faint }}
-                    />
-                    <div
-                      className="h-2 rounded-full"
-                      style={{ backgroundColor: mode.faint, width: '86%' }}
-                    />
-                    <div
-                      className="h-2 rounded-full"
-                      style={{ backgroundColor: mode.faint, width: '72%' }}
-                    />
-                  </div>
-                  <figcaption
-                    className="flex items-center gap-2 px-5 pb-5 pt-1 text-sm font-medium"
-                    style={{ color: mode.ink }}
-                  >
-                    <mode.icon className="h-4 w-4" />
-                    {mode.name}
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </div>
+      <section className="border-t border-border/70 bg-secondary/50">
+        <div className="container mx-auto px-4 py-20 sm:py-28">
+          <ReadingModes />
         </div>
       </section>
 
-      {/* Local-first band */}
-      <section className="border-t border-border/60">
-        <div className="container mx-auto px-4 py-16 sm:py-20">
-          <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <Lock className="h-6 w-6" />
-            </div>
-            <h2 className="mt-6 font-reading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+      <section className="bg-primary text-primary-foreground">
+        <div className="container mx-auto grid gap-10 px-4 py-20 sm:py-24 lg:grid-cols-2 lg:gap-16">
+          <div className="max-w-lg">
+            <h2 className="font-reading text-3xl font-semibold tracking-tight sm:text-4xl">
               Your library never leaves this device.
             </h2>
-            <p className="mt-4 max-w-xl text-lg text-muted-foreground">
-              Books, highlights, quotes, and notes are saved right in your
-              browser and stay available offline. There's no account to create
-              and nothing to sync — it's simply yours.
+            <p className="mt-4 text-lg leading-relaxed text-primary-foreground/75">
+              Books, highlights, quotes and notes are saved in your browser.
+              They're yours to keep, and yours to take with you.
             </p>
           </div>
+          <ul className="space-y-6 self-center">
+            {ownership.map((item) => (
+              <li key={item.text} className="flex gap-4">
+                <item.icon
+                  aria-hidden
+                  className="mt-0.5 h-5 w-5 shrink-0 text-brass"
+                />
+                <span className="leading-relaxed text-primary-foreground/90">
+                  {item.text}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* Final CTA */}
-      <section className="border-t border-border/60 bg-secondary/40">
-        <div className="container mx-auto px-4 py-16 text-center sm:py-24">
-          <h2 className="font-reading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            Ready to start reading?
+      <section>
+        <div className="container mx-auto px-4 py-20 text-center sm:py-28">
+          <h2 className="font-reading text-3xl font-semibold tracking-tight text-foreground sm:text-5xl">
+            Start with one PDF.
           </h2>
           <p className="mx-auto mt-4 max-w-md text-lg text-muted-foreground">
-            Open your library and drop in a PDF. You'll be reading in seconds.
+            Drop a file into your library. Bookify saves your place from the
+            first page.
           </p>
-          <div className="mt-8 flex justify-center">
+          <div className="mt-9 flex justify-center">
             <Link
               to="/library"
               className={cn(
                 buttonVariants({ size: 'lg' }),
-                'landing-cta gap-2 px-8 shadow-medium'
+                'h-12 rounded-full px-7 text-[0.9375rem] shadow-medium'
               )}
             >
-              <BookOpen className="h-4 w-4" />
               Open your library
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-border/60">
-        <div className="container mx-auto flex flex-col items-center justify-between gap-4 px-4 py-8 sm:flex-row">
+      <footer className="border-t border-border/70">
+        <div className="container mx-auto flex flex-col items-center justify-between gap-5 px-4 py-8 sm:flex-row">
           <Logo markClassName="h-8 w-8" wordmarkClassName="text-lg" />
-          <p className="text-sm text-muted-foreground">
-            A quiet place to read your PDFs.
-          </p>
+          <nav aria-label="Footer" className="flex gap-6 text-sm">
+            <Link
+              to="/library"
+              className="text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Library
+            </Link>
+            <Link
+              to="/dashboard"
+              className="text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Quotes & Notes
+            </Link>
+          </nav>
         </div>
       </footer>
     </div>
