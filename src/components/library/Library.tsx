@@ -1,4 +1,4 @@
-import { BookOpen, Upload } from 'lucide-react';
+import { Upload } from 'lucide-react';
 import {
   type ChangeEvent,
   useCallback,
@@ -111,22 +111,22 @@ export function Library() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-100">
+      <div className="flex min-h-100 items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
-          <p className="text-muted-foreground">Loading your library...</p>
+          <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-primary/25 border-t-primary" />
+          <p className="text-sm text-muted-foreground">Loading your library…</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-7xl">
+    <div className="container mx-auto max-w-7xl px-4 py-10 sm:py-14">
       {isDragging && (
-        <div className="fixed inset-0 z-100 flex items-center justify-center bg-background/80 p-6 backdrop-blur-sm">
-          <div className="flex flex-col items-center gap-4 rounded-2xl border-2 border-dashed border-primary/50 bg-card px-10 py-12 text-center shadow-book">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
-              <Upload className="h-8 w-8 text-primary" />
+        <div className="fixed inset-0 z-100 flex animate-in items-center justify-center bg-background/80 p-6 backdrop-blur-sm fade-in-0 duration-150">
+          <div className="fade-scale-in flex flex-col items-center gap-4 rounded-2xl border-2 border-dashed border-primary/50 bg-card px-10 py-12 text-center shadow-book">
+            <div className="grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground">
+              <Upload className="h-6 w-6" />
             </div>
             <div>
               <p className="font-reading text-xl font-semibold text-foreground">
@@ -140,30 +140,25 @@ export function Library() {
         </div>
       )}
 
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-primary/10 rounded-xl">
-            <BookOpen className="w-7 h-7 text-primary" />
-          </div>
-          <div>
-            <h1 className="font-reading text-3xl sm:text-4xl font-semibold text-foreground tracking-tight">
-              My Library
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              {documents.length} {documents.length === 1 ? 'book' : 'books'}
-            </p>
-          </div>
+      <div className="mb-10 flex flex-col items-start justify-between gap-5 border-b border-border/70 pb-8 sm:flex-row sm:items-end">
+        <div>
+          <h1 className="font-reading text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
+            Library
+          </h1>
+          <p className="mt-2 text-muted-foreground">
+            {documents.length === 0
+              ? 'Nothing here yet.'
+              : `${documents.length} ${documents.length === 1 ? 'book' : 'books'}. Drop more PDFs anywhere on this page.`}
+          </p>
         </div>
 
         <Button
           onClick={handleUploadClick}
           disabled={uploading}
-          className="gap-2 shadow-soft hover:shadow-medium transition-shadow"
-          size="lg"
+          className="h-11 rounded-full px-6 shadow-soft"
         >
           <Upload className={uploading ? 'w-4 h-4 animate-pulse' : 'w-4 h-4'} />
-          {uploading ? 'Adding PDF...' : 'Upload PDF'}
+          {uploading ? 'Adding PDF…' : 'Upload PDF'}
         </Button>
 
         <input
@@ -183,7 +178,7 @@ export function Library() {
       )}
 
       {uploadProgress && (
-        <div className="mb-6 rounded-xl border bg-card p-4 shadow-soft">
+        <div className="fade-scale-in mb-6 rounded-xl border bg-card p-4 shadow-soft">
           <div className="mb-2 flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2">
               <Upload className="h-4 w-4 shrink-0 animate-pulse text-primary" />
@@ -199,7 +194,7 @@ export function Library() {
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
             <div
-              className="h-full rounded-full bg-primary transition-[width] duration-200 ease-out"
+              className="h-full rounded-full bg-brass transition-[width] duration-200 ease-out"
               style={{ width: `${uploadProgress.percent}%` }}
             />
           </div>
@@ -210,9 +205,9 @@ export function Library() {
       {documents.length === 0 ? (
         <LibraryEmptyState onUploadClick={handleUploadClick} />
       ) : (
-        <div className="library-grid">
-          {documents.map((doc) => (
-            <div key={doc.id}>
+        <div className="library-grid stagger-in">
+          {documents.map((doc, i) => (
+            <div key={doc.id} style={{ '--i': i } as React.CSSProperties}>
               <LibraryCard
                 document={doc}
                 onOpen={handleOpenDocument}

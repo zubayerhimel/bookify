@@ -93,59 +93,49 @@ export function LibraryCard({
     }
   }, [doc.id]);
 
-  const formatFileSize = (bytes: number): string => {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  };
-
   return (
     <>
-      <div className="book-card relative bg-card cursor-pointer group hover:-translate-y-1 transition-transform duration-200">
+      <div className="book-card group cursor-pointer">
         <button
           type="button"
-          className="absolute inset-0 z-10"
+          className="absolute inset-0 z-10 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           onClick={() => onOpen(doc)}
           aria-label={`Open ${doc.title}`}
         />
 
-        {/* Cover Thumbnail */}
-        <div className="relative aspect-3/4 bg-muted overflow-hidden">
+        <div className="book-spine relative aspect-3/4 overflow-hidden bg-muted">
           {doc.coverThumbnail ? (
             <img
               src={doc.coverThumbnail}
-              alt={doc.title}
-              className="w-full h-full object-cover"
+              alt=""
+              className="h-full w-full object-cover"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-primary/20 to-primary/5">
-              <FileText className="w-12 h-12 text-primary/40" />
+            <div className="flex h-full w-full items-center justify-center bg-secondary">
+              <FileText className="h-10 w-10 text-primary/40" />
             </div>
           )}
 
-          {/* Progress Overlay */}
-          {progressPercent > 0 && progressPercent < 100 && (
-            <div className="absolute bottom-0 left-0 right-0 bg-linear-to-t from-black/60 to-transparent p-3">
-              <div className="reading-progress">
-                <div
-                  className="reading-progress-bar"
-                  style={{ width: `${progressPercent}%` }}
-                />
-              </div>
-              <p className="text-xs text-white/90 mt-1">
-                {progressPercent}% complete
-              </p>
+          {doc.currentPage > 1 && (
+            <div
+              className="absolute inset-x-0 bottom-0 h-1 bg-black/15"
+              aria-hidden
+            >
+              <div
+                className="h-full bg-brass"
+                style={{ width: `${progressPercent}%` }}
+              />
             </div>
           )}
 
-          {/* Menu Button */}
-          <div className="absolute top-2 right-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="reveal-on-hover absolute top-2 right-2 z-20">
             <DropdownMenu>
               <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
                 <Button
                   variant="secondary"
                   size="icon"
-                  className="h-8 w-8 rounded-full bg-background/90 backdrop-blur-sm shadow-soft"
+                  aria-label={`Actions for ${doc.title}`}
+                  className="h-8 w-8 rounded-full bg-card/90 shadow-soft backdrop-blur-sm hover:bg-card"
                 >
                   <MoreVertical className="h-4 w-4" />
                 </Button>
@@ -155,11 +145,11 @@ export function LibraryCard({
                 onClick={(e) => e.stopPropagation()}
               >
                 <DropdownMenuItem onClick={handleDownload}>
-                  <Download className="w-4 h-4 mr-2" />
+                  <Download className="mr-2 h-4 w-4" />
                   Download with notes
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setIsRenameOpen(true)}>
-                  <Pencil className="w-4 h-4 mr-2" />
+                  <Pencil className="mr-2 h-4 w-4" />
                   Rename
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
@@ -167,7 +157,7 @@ export function LibraryCard({
                   onClick={() => setIsDeleteOpen(true)}
                   className="text-destructive focus:text-destructive"
                 >
-                  <Trash2 className="w-4 h-4 mr-2" />
+                  <Trash2 className="mr-2 h-4 w-4" />
                   Delete
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -175,27 +165,22 @@ export function LibraryCard({
           </div>
         </div>
 
-        {/* Card Info */}
-        <div className="p-3">
-          <h3 className="font-medium text-foreground line-clamp-2 leading-tight mb-1">
+        <div className="space-y-1 p-3.5">
+          <h3 className="line-clamp-2 font-reading text-[0.9375rem] leading-snug font-semibold text-foreground">
             {doc.title}
           </h3>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <FileText className="w-3 h-3" />
-              {doc.totalPages} pages
-            </span>
-            <span>•</span>
-            <span>{formatFileSize(doc.fileSize)}</span>
-          </div>
-          <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
-            <Clock className="w-3 h-3" />
-            <span>
-              {formatDistanceToNow(new Date(doc.lastOpened), {
-                addSuffix: true,
-              })}
-            </span>
-          </div>
+          <p className="text-xs text-muted-foreground">
+            {doc.currentPage > 1
+              ? `Page ${doc.currentPage} of ${doc.totalPages}`
+              : `${doc.totalPages} pages`}
+          </p>
+          <p className="flex items-center gap-1 text-xs text-muted-foreground">
+            <Clock className="h-3 w-3" />
+            Opened{' '}
+            {formatDistanceToNow(new Date(doc.lastOpened), {
+              addSuffix: true,
+            })}
+          </p>
         </div>
       </div>
 
@@ -203,19 +188,20 @@ export function LibraryCard({
       <Dialog open={isRenameOpen} onOpenChange={setIsRenameOpen}>
         <DialogContent onClick={(e) => e.stopPropagation()}>
           <DialogHeader>
-            <DialogTitle>Rename Document</DialogTitle>
+            <DialogTitle>Rename book</DialogTitle>
           </DialogHeader>
           <Input
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
-            placeholder="Enter new title"
+            placeholder="Book title"
+            aria-label="Book title"
             onKeyDown={(e) => e.key === 'Enter' && handleRename()}
           />
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsRenameOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={handleRename}>Save</Button>
+            <Button onClick={handleRename}>Rename</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -228,8 +214,8 @@ export function LibraryCard({
               Delete "{doc.title}"?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete this document and all associated
-              highlights, quotes, and notes. This action cannot be undone.
+              The PDF and all of its highlights, quotes, notes and bookmarks
+              will be removed from this device. This can't be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
