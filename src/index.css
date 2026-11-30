@@ -1,12 +1,15 @@
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Hanken+Grotesk:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Instrument+Sans:wght@400..700&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-reading: "Fraunces", "Crimson Pro", Georgia, serif;
-  --font-ui: "Hanken Grotesk", system-ui, sans-serif;
+  --font-reading: "Literata", Georgia, serif;
+  --font-ui: "Instrument Sans", system-ui, sans-serif;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
@@ -47,60 +50,13 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
 
-  --shadow-soft: 0 2px 8px -2px hsl(168 25% 10% / 0.08);
-  --shadow-medium: 0 6px 20px -6px hsl(168 25% 10% / 0.14);
+  --shadow-soft:
+    0 1px 2px hsl(150 30% 10% / 0.06), 0 2px 6px -2px hsl(150 30% 10% / 0.06);
+  --shadow-medium:
+    0 1px 2px hsl(150 30% 10% / 0.06), 0 8px 24px -8px hsl(150 30% 10% / 0.16);
   --shadow-book:
-    0 14px 44px -12px hsl(168 25% 10% / 0.24),
-    0 2px 8px -3px hsl(168 25% 10% / 0.12);
-
-  --animate-fade-in: fade-in 0.3s ease-out;
-  --animate-fade-out: fade-out 0.3s ease-out;
-  --animate-scale-in: scale-in 0.2s ease-out;
-  --animate-slide-up: slide-up 0.4s ease-out;
-
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes fade-out {
-    from {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    to {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-  }
-
-  @keyframes scale-in {
-    from {
-      opacity: 0;
-      transform: scale(0.95);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  @keyframes slide-up {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
+    0 1px 1px hsl(150 30% 10% / 0.05), 0 4px 10px -4px hsl(150 30% 10% / 0.1),
+    0 24px 48px -20px hsl(150 30% 10% / 0.26);
 }
 
 @utility container {
@@ -134,51 +90,51 @@
 @layer base {
   :root {
     /* Light — the reading desk by day: evergreen ink on soft paper */
-    --background: 48 15% 96%;
-    --foreground: 168 24% 12%;
+    --background: 75 12% 94%;
+    --foreground: 151 24% 12%;
 
-    --card: 50 22% 98%;
-    --card-foreground: 168 24% 12%;
+    --card: 60 20% 98%;
+    --card-foreground: 151 24% 12%;
 
-    --popover: 50 22% 98%;
-    --popover-foreground: 168 24% 12%;
+    --popover: 60 20% 98%;
+    --popover-foreground: 151 24% 12%;
 
     /* Primary — deep pine (the study, the book spine) */
-    --primary: 164 46% 24%;
-    --primary-foreground: 48 30% 97%;
+    --primary: 163 46% 24%;
+    --primary-foreground: 60 30% 97%;
 
     /* Secondary — soft sage surface */
-    --secondary: 150 14% 90%;
-    --secondary-foreground: 168 22% 20%;
+    --secondary: 100 10% 89%;
+    --secondary-foreground: 151 22% 20%;
 
-    --muted: 145 12% 92%;
-    --muted-foreground: 165 10% 38%;
+    --muted: 90 10% 90%;
+    --muted-foreground: 155 9% 36%;
 
-    --accent: 158 28% 88%;
-    --accent-foreground: 164 46% 22%;
+    --accent: 150 20% 87%;
+    --accent-foreground: 163 46% 22%;
 
     --destructive: 4 66% 48%;
     --destructive-foreground: 48 30% 97%;
 
-    --border: 145 12% 86%;
-    --input: 145 12% 86%;
-    --ring: 164 46% 30%;
+    --border: 90 10% 84%;
+    --input: 90 10% 80%;
+    --ring: 163 46% 30%;
 
-    --radius: 0.75rem;
+    --radius: 0.625rem;
 
     /* Brass — the one warm gesture, reserved for reading & annotation */
-    --brass: 36 55% 46%;
+    --brass: 36 57% 51%;
 
     /* Reading surface + highlighter inks (translucent over paper) */
-    --reading-bg: 48 15% 96%;
-    --reading-text: 168 24% 12%;
-    --reading-highlight: 46 88% 66%;
+    --reading-bg: 75 12% 94%;
+    --reading-text: 151 24% 12%;
+    --reading-highlight: 42 86% 63%;
     --reading-highlight-green: 138 42% 66%;
     --reading-highlight-blue: 205 62% 74%;
     --reading-highlight-pink: 338 66% 80%;
 
     /* Sidebar */
-    --sidebar-background: 150 14% 93%;
+    --sidebar-background: 90 10% 92%;
     --sidebar-foreground: 168 22% 22%;
     --sidebar-primary: 164 46% 24%;
     --sidebar-primary-foreground: 48 30% 97%;
@@ -380,18 +336,68 @@
   .font-ui {
     font-family: var(--font-ui);
   }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: hsl(var(--reading-highlight) / 0.55);
+    color: inherit;
+  }
 }
 
 @layer components {
-  /* Book-like card styling */
+  /* Library: a book on the shelf. Lift on hover (pointer devices only), press on tap. */
   .book-card {
-    @apply relative rounded-lg overflow-hidden transition-all duration-300;
+    @apply relative overflow-hidden rounded-lg bg-card;
     box-shadow: var(--shadow-soft);
+    transition:
+      transform 200ms var(--ease-out),
+      box-shadow 200ms var(--ease-out);
   }
 
-  .book-card:hover {
-    box-shadow: var(--shadow-book);
-    transform: translateY(-4px);
+  .book-card:active {
+    transform: scale(0.98);
+    transition-duration: 120ms;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .book-card:hover {
+      box-shadow: var(--shadow-book);
+      transform: translateY(-3px);
+    }
+  }
+
+  /* A thin spine shadow on the cover's left edge so thumbnails read as books */
+  .book-spine::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 10px;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      hsl(150 30% 8% / 0.22),
+      hsl(150 30% 8% / 0.04) 60%,
+      transparent
+    );
+  }
+
+  /* Card actions: always visible on touch, revealed on hover/focus for pointers */
+  @media (hover: hover) and (pointer: fine) {
+    .reveal-on-hover {
+      opacity: 0;
+      transition: opacity 150ms ease;
+    }
+
+    .group:hover .reveal-on-hover,
+    .group:focus-within .reveal-on-hover,
+    .reveal-on-hover:has([data-state="open"]) {
+      opacity: 1;
+    }
   }
 
   /* Reading highlight colors */
@@ -411,29 +417,20 @@
     background-color: hsl(var(--reading-highlight-pink));
   }
 
-  /* Floating toolbar animation */
+  /* Selection toolbar: scales out of the selection it belongs to */
   .floating-toolbar {
-    @apply absolute z-50 flex items-center gap-1 px-2 py-1.5 rounded-lg;
+    @apply absolute z-50 flex items-center gap-1 rounded-lg px-2 py-1.5;
     background: hsl(var(--card));
     box-shadow: var(--shadow-medium);
-    animation: toolbar-enter 0.2s ease-out;
+    transform-origin: bottom center;
+    animation: toolbar-enter 160ms var(--ease-out);
   }
 
   @keyframes toolbar-enter {
     from {
       opacity: 0;
-      transform: translateY(8px) scale(0.95);
+      transform: translateY(4px) scale(0.96);
     }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
-  /* PDF page container */
-  .pdf-page {
-    @apply relative mx-auto;
-    box-shadow: var(--shadow-book);
   }
 
   /* Reading-mode recolors the rendered page itself, not just the app chrome.
@@ -459,22 +456,18 @@
     filter: invert(0.94) hue-rotate(180deg) brightness(0.9);
   }
 
-  /* Progress bar styling */
+  /* Progress bar: brass, like a ribbon marker */
   .reading-progress {
-    @apply h-1 rounded-full overflow-hidden;
+    @apply h-1 overflow-hidden rounded-full;
     background: hsl(var(--muted));
   }
 
   .reading-progress-bar {
-    @apply h-full rounded-full transition-all duration-500 ease-out;
-    background: linear-gradient(
-      90deg,
-      hsl(var(--brass)),
-      hsl(var(--brass) / 0.82)
-    );
+    @apply h-full rounded-full;
+    background: hsl(var(--brass));
+    transition: width 400ms var(--ease-out);
   }
 
-  /* Smooth scrollbar */
   .custom-scrollbar::-webkit-scrollbar {
     width: 8px;
   }
@@ -492,131 +485,163 @@
     background: hsl(var(--muted-foreground) / 0.5);
   }
 
-  /* Reader toolbar auto-hide */
-  .reader-toolbar {
-    @apply transition-all duration-300;
-  }
-
-  .reader-toolbar.hidden-toolbar {
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(-100%);
-  }
-
-  /* Mode switch button */
-  .mode-button {
-    @apply relative w-8 h-8 rounded-full border-2 transition-all duration-200;
-  }
-
-  .mode-button.active {
-    @apply ring-2 ring-primary ring-offset-2;
-  }
-
-  /* Library grid */
   .library-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 2rem 1.5rem;
   }
 
   @media (min-width: 768px) {
     .library-grid {
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
     }
   }
 
-  /* Landing — pressable CTA with real press feedback */
-  .landing-cta {
-    transition:
-      transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
-      background-color 160ms ease,
-      color 160ms ease,
-      box-shadow 200ms ease;
+  /* Short stagger for content that arrives together (shelf, quote list).
+     Set --i on each child; delay is capped so long lists never feel slow. */
+  .stagger-in > * {
+    animation: rise-in 360ms var(--ease-out) both;
+    animation-delay: calc(min(var(--i, 0), 10) * 40ms);
   }
 
-  .landing-cta:active {
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  .fade-scale-in {
+    animation: fade-scale-in 200ms var(--ease-out) both;
+  }
+
+  @keyframes fade-scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  /* ---------- Landing ---------- */
+
+  /* The memorable moment: a highlighter swipe across a line of the sample page.
+     Uses the reader's actual highlighter ink, so it demonstrates the product. */
+  .ink {
+    border-radius: 2px;
+    padding-block: 0.05em;
+    margin-inline: -0.08em;
+    padding-inline: 0.08em;
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 100%;
+    background-image: linear-gradient(
+      var(--ink-color, hsl(var(--reading-highlight) / 0.7)),
+      var(--ink-color, hsl(var(--reading-highlight) / 0.7))
+    );
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: background-size 420ms var(--ease-out);
+  }
+
+  .ink[data-inked="true"] {
+    background-size: 100% 100%;
+  }
+
+  .ink-intro {
+    animation: ink-swipe 900ms var(--ease-in-out) 700ms both;
+  }
+
+  @keyframes ink-swipe {
+    from {
+      background-size: 0% 100%;
+    }
+    to {
+      background-size: 100% 100%;
+    }
+  }
+
+  /* Single orchestrated entrance for the hero */
+  .hero-reveal > * {
+    animation: rise-in 600ms var(--ease-out) both;
+  }
+
+  .hero-reveal > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .hero-reveal > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .hero-reveal > :nth-child(4) {
+    animation-delay: 180ms;
+  }
+
+  .hero-page {
+    animation: page-in 800ms var(--ease-out) 150ms both;
+  }
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) rotate(0.6deg);
+    }
+  }
+
+  /* The bookmark ribbon drops in once the page has settled */
+  .ribbon {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+    transform-origin: top center;
+    animation: ribbon-drop 700ms var(--ease-out) 1500ms both;
+  }
+
+  @keyframes ribbon-drop {
+    from {
+      transform: scaleY(0.3);
+      opacity: 0;
+    }
+  }
+
+  /* Reading-mode preview recolors with a short crossfade */
+  .mode-preview,
+  .mode-preview * {
+    transition:
+      background-color 240ms ease,
+      color 240ms ease,
+      border-color 240ms ease;
+  }
+
+  .press {
+    transition: transform 160ms var(--ease-out);
+  }
+
+  .press:active {
     transform: scale(0.97);
   }
 
-  /* Landing — the one memorable moment: a highlighter swipe under a phrase.
-     Uses the reader's actual highlighter ink, so it demonstrates the product. */
-  .hl-swipe {
-    background-image: linear-gradient(
-      hsl(var(--reading-highlight) / 0.62),
-      hsl(var(--reading-highlight) / 0.62)
-    );
-    background-repeat: no-repeat;
-    background-position: 0 82%;
-    background-size: 0% 40%;
-    padding-inline: 0.08em;
-    border-radius: 2px;
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-    animation: hl-swipe 0.7s cubic-bezier(0.23, 1, 0.32, 1) 0.6s forwards;
-  }
-
-  @keyframes hl-swipe {
-    to {
-      background-size: 100% 40%;
-    }
-  }
-
-  /* Landing — single orchestrated entrance for the hero (no scattered fades) */
-  .hero-reveal > * {
-    opacity: 0;
-    animation: hero-rise 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards;
-  }
-
-  .hero-reveal > *:nth-child(1) {
-    animation-delay: 0.04s;
-  }
-  .hero-reveal > *:nth-child(2) {
-    animation-delay: 0.12s;
-  }
-  .hero-reveal > *:nth-child(3) {
-    animation-delay: 0.2s;
-  }
-  .hero-reveal > *:nth-child(4) {
-    animation-delay: 0.28s;
-  }
-
-  .hero-mockup-in {
-    opacity: 0;
-    animation: hero-mockup 0.8s cubic-bezier(0.23, 1, 0.32, 1) 0.24s forwards;
-  }
-
-  @keyframes hero-rise {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  @keyframes hero-mockup {
-    from {
-      opacity: 0;
-      transform: translateY(16px) scale(0.985);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .hl-swipe {
-      background-size: 100% 40%;
-      animation: none;
-    }
+    .stagger-in > *,
+    .fade-scale-in,
     .hero-reveal > *,
-    .hero-mockup-in {
-      opacity: 1;
-      transform: none;
+    .hero-page,
+    .ribbon,
+    .floating-toolbar {
+      animation-name: fade-only;
+      animation-delay: 0ms;
+    }
+
+    .ink-intro {
       animation: none;
+      background-size: 100% 100%;
+    }
+
+    .book-card,
+    .press {
+      transition-property: box-shadow;
+    }
+  }
+
+  @keyframes fade-only {
+    from {
+      opacity: 0;
     }
   }
 }
