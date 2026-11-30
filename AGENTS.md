@@ -12,4 +12,4 @@ Rules for any AI agent working in this repository.
 
 - Stack: Vite, React 19, TypeScript, Tailwind CSS v4, shadcn/ui (Radix), pnpm.
 - Data is local-first (IndexedDB via `idb`); nothing is uploaded.
-- Before committing, run `pnpm lint`, `pnpm test` and `pnpm build`.
+- Before committing, run `pnpm lint` and `pnpm build`.

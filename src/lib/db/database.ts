@@ -3,7 +3,7 @@ import { type Bookmark, DB_NAME, DB_VERSION, type Highlight, type Note, type PDF
 
 let dbInstance: IDBPDatabase | null = null;
 
-export async function getDB(): Promise<IDBPDatabase> {
+async function getDB(): Promise<IDBPDatabase> {
   if (dbInstance) return dbInstance;
 
   try {
@@ -139,11 +139,6 @@ export async function deleteDocument(id: string): Promise<void> {
 }
 
 // File operations
-export async function saveFile(file: PDFFile): Promise<void> {
-  const db = await getDB();
-  await db.put(STORE_NAMES.FILES, file);
-}
-
 export async function getFile(id: string): Promise<PDFFile | undefined> {
   const db = await getDB();
   return db.get(STORE_NAMES.FILES, id);
@@ -168,11 +163,6 @@ export async function getHighlightsByPdf(pdfId: string): Promise<Highlight[]> {
       ...h,
       createdAt: new Date(h.createdAt),
     }));
-}
-
-export async function getHighlightsByPage(pdfId: string, pageNumber: number): Promise<Highlight[]> {
-  const highlights = await getHighlightsByPdf(pdfId);
-  return highlights.filter((h) => h.pageNumber === pageNumber);
 }
 
 export async function deleteHighlight(id: string): Promise<void> {

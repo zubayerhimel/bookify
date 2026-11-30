@@ -63,13 +63,6 @@ export interface Bookmark {
   createdAt: Date;
 }
 
-export interface ReadingProgress {
-  pdfId: string;
-  currentPage: number;
-  scrollPosition: number;
-  lastUpdated: Date;
-}
-
 // Store names for IndexedDB
 export const STORE_NAMES = {
   DOCUMENTS: "documents",

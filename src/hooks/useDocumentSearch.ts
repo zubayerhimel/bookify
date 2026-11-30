@@ -63,7 +63,7 @@ export function useDocumentSearch({ pdf, numPages, currentPage, onNavigate }: Us
           const loaded = await pdf.getPage(page);
           const content = await loaded.getTextContent();
           if (buildTokenRef.current !== token) return cache;
-          const items = content.items.filter((item): item is { str: string } => typeof (item as { str?: unknown }).str === "string");
+          const items = content.items.flatMap((item) => ("str" in item ? [{ str: item.str }] : []));
           cache.set(page, buildPageTextIndex(items));
         } catch {
           cache.set(page, { text: "", itemStart: [], itemLen: [] });
