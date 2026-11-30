@@ -1,4 +1,4 @@
-// Database types for the PDF Reader application
+// Database types for the Bookify application
 
 export type HighlightColor = "yellow" | "green" | "blue" | "pink";
 

@@ -19,7 +19,7 @@ export function quotesNotesToMarkdown({ quotes, notes, documents }: QuotesNotesM
   const orderedIds = [...documents.map((d) => d.id).filter((id) => pdfIds.has(id)), ...[...pdfIds].filter((id) => !documents.some((d) => d.id === id))];
 
   const lines: string[] = ["# Quotes & Notes", ""];
-  lines.push(`_Exported from PDF Reader on ${new Date().toISOString().slice(0, 10)}_`, "");
+  lines.push(`_Exported from Bookify on ${new Date().toISOString().slice(0, 10)}_`, "");
 
   for (const pdfId of orderedIds) {
     const docQuotes = quotes.filter((q) => q.pdfId === pdfId).sort((a, b) => a.pageNumber - b.pageNumber);

@@ -1,0 +1,14 @@
+{
+  "name": "Bookify",
+  "short_name": "Bookify",
+  "description": "A quiet place to read, highlight, and annotate your PDFs — kept privately on your device.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F5F1",
+  "theme_color": "#21594A",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

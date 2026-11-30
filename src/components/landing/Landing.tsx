@@ -12,6 +12,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Logo } from '@/components/brand/Logo';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -341,14 +342,7 @@ export function Landing() {
       {/* Footer */}
       <footer className="border-t border-border/60">
         <div className="container mx-auto flex flex-col items-center justify-between gap-4 px-4 py-8 sm:flex-row">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-              <BookOpen className="h-4 w-4 text-primary-foreground" />
-            </div>
-            <span className="font-reading text-lg font-semibold text-foreground">
-              PDF Reader
-            </span>
-          </div>
+          <Logo markClassName="h-8 w-8" wordmarkClassName="text-lg" />
           <p className="text-sm text-muted-foreground">
             A quiet place to read your PDFs.
           </p>
