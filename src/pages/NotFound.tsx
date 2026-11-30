@@ -1,29 +1,27 @@
-import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 
-const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error(
-      '404 Error: User attempted to access non-existent route:',
-      location.pathname
-    );
-  }, [location.pathname]);
-
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-muted">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-muted-foreground">
-          Oops! Page not found
-        </p>
-        <a href="/" className="text-primary underline hover:text-primary/90">
-          Return to Home
-        </a>
-      </div>
+const NotFound = () => (
+  <div className="fade-scale-in container mx-auto flex max-w-xl flex-col items-center px-4 py-24 text-center sm:py-32">
+    <p className="font-reading text-7xl font-semibold tracking-tight text-brass sm:text-8xl">
+      404
+    </p>
+    <h1 className="mt-6 font-reading text-3xl font-semibold tracking-tight text-foreground">
+      This page doesn’t exist
+    </h1>
+    <p className="mt-3 text-muted-foreground">
+      The link may be mistyped, or the page has moved. Your books are still in
+      your library.
+    </p>
+    <div className="mt-8 flex gap-3">
+      <Button asChild className="rounded-full">
+        <Link to="/library">Open library</Link>
+      </Button>
+      <Button asChild variant="outline" className="rounded-full">
+        <Link to="/">Home</Link>
+      </Button>
     </div>
-  );
-};
+  </div>
+);
 
 export default NotFound;

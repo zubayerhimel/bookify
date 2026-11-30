@@ -29,9 +29,9 @@ export class ErrorBoundary extends Component<Props, State> {
     if (!this.state.hasError) return this.props.children;
 
     return (
-      <div className="container mx-auto px-4 py-10 max-w-3xl">
-        <div className="rounded-xl border bg-card p-6 shadow-soft text-left">
-          <h1 className="text-xl font-semibold text-foreground">
+      <div className="container mx-auto max-w-2xl px-4 py-16">
+        <div className="rounded-xl border border-border bg-card p-6 text-left shadow-soft sm:p-8">
+          <h1 className="font-reading text-2xl font-semibold tracking-tight text-foreground">
             {this.props.title ?? 'Something went wrong'}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -42,9 +42,15 @@ export class ErrorBoundary extends Component<Props, State> {
             {this.state.message ?? 'Unknown error'}
           </pre>
           <div className="mt-4 flex items-center gap-2">
-            <Button onClick={() => window.location.reload()}>Reload</Button>
             <Button
-              variant="secondary"
+              className="rounded-full"
+              onClick={() => window.location.reload()}
+            >
+              Reload page
+            </Button>
+            <Button
+              variant="outline"
+              className="rounded-full"
               onClick={() =>
                 this.setState({ hasError: false, message: undefined })
               }

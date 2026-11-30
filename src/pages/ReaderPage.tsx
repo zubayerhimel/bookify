@@ -59,10 +59,10 @@ const ReaderPage = () => {
 
   if (status === 'loading') {
     return (
-      <div className="flex items-center justify-center min-h-100">
+      <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
-          <p className="text-muted-foreground">Opening PDF...</p>
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary/25 border-t-primary" />
+          <p className="text-sm text-muted-foreground">Opening book…</p>
         </div>
       </div>
     );
@@ -70,14 +70,19 @@ const ReaderPage = () => {
 
   if (!id || status === 'missing' || !document) {
     return (
-      <div className="container mx-auto px-4 py-16 max-w-xl text-center">
-        <h1 className="text-2xl font-semibold text-foreground mb-2">
-          PDF not found
-        </h1>
-        <p className="text-muted-foreground mb-6">
-          This document is no longer in your library.
-        </p>
-        <Button onClick={handleClose}>Back to library</Button>
+      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+        <div className="fade-scale-in max-w-md text-center">
+          <h1 className="font-reading text-3xl font-semibold tracking-tight text-foreground">
+            This book isn’t in your library
+          </h1>
+          <p className="mt-3 text-muted-foreground">
+            It may have been deleted, or it was added in another browser. Books
+            are stored on the device where you uploaded them.
+          </p>
+          <Button onClick={handleClose} className="mt-8 rounded-full">
+            Back to library
+          </Button>
+        </div>
       </div>
     );
   }
