@@ -1415,7 +1415,7 @@ export function PDFReader({
         onClick={() => setShowShortcuts(true)}
         aria-label="Keyboard shortcuts"
         title="Keyboard shortcuts (?)"
-        className="fixed bottom-20 right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full border bg-card text-muted-foreground shadow-medium transition-colors hover:bg-accent hover:text-foreground sm:bottom-6 sm:right-6"
+        className="fixed bottom-6 right-6 z-40 hidden h-11 w-11 items-center justify-center rounded-full border bg-card text-muted-foreground shadow-medium transition-colors hover:bg-accent hover:text-foreground sm:flex"
       >
         <Keyboard className="h-5 w-5" />
       </button>
